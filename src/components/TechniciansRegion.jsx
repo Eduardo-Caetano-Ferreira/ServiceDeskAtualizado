@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, Clock, Settings, Search, X, MapPin } from 'lucide-react';
 import { doc, onSnapshot, setDoc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
+import { RegionBairros } from './RegionBairros';
 import { formatMapChange } from '../lib/useMapAutoSync';
 
 export function TechniciansRegion() {
@@ -270,7 +271,7 @@ export function TechniciansRegion() {
                           filteredMoto.map((tech, idx) => (
                             <tr key={idx} className="hover:bg-red-50/20 transition-colors">
                               <td className="px-2.5 py-1.5 border-r border-slate-200 font-bold text-slate-800">{tech.name || '-'}</td>
-                              <td className="px-2.5 py-1.5 border-r border-slate-200 text-slate-600 font-medium">{tech.region || '-'}</td>
+                              <td className="px-2.5 py-1.5 border-r border-slate-200 text-slate-600 font-medium"><RegionBairros region={tech.region} /></td>
                               <td className="px-2.5 py-1.5 text-slate-700 font-semibold">{tech.city || '-'}</td>
                             </tr>
                           ))
@@ -305,7 +306,7 @@ export function TechniciansRegion() {
                           filteredCar.map((tech, idx) => (
                             <tr key={idx} className="hover:bg-blue-50/20 transition-colors">
                               <td className="px-2.5 py-1.5 border-r border-slate-200 font-bold text-slate-800">{tech.name || '-'}</td>
-                              <td className="px-2.5 py-1.5 border-r border-slate-200 text-slate-600 font-medium">{tech.region || '-'}</td>
+                              <td className="px-2.5 py-1.5 border-r border-slate-200 text-slate-600 font-medium"><RegionBairros region={tech.region} /></td>
                               <td className="px-2.5 py-1.5 text-slate-700 font-semibold">{tech.city || '-'}</td>
                             </tr>
                           ))

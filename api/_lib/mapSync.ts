@@ -70,10 +70,14 @@ export async function fetchScaleFromMap(workDate?: string) {
     const obs = [s.serviceHours === "night" ? "NOTURNO" : "", String(s.note ?? "").trim()].filter(Boolean).join(" · ");
     const name = String(s.technicianName ?? "").trim();
     if (!name) continue;
-    const terr = s.distributionMode === "citywide" ? null : territories.get(s.id);
+    // "Toda a cidade" atende todos os bairros da cidade (inclusive os fora da distribuição por faixas)
+    const terr =
+      s.distributionMode === "citywide"
+        ? { label: "Cidade inteira", neighborhoods: allCityNeighborhoods(neighborhoods, s.city) }
+        : territories.get(s.id);
     const item: Technician = {
       name,
-      region: s.distributionMode === "citywide" ? "Todas as regiões" : (terr?.neighborhoods ?? []).join(" · "),
+      region: (terr?.neighborhoods ?? []).join(" · "),
       city: String(s.city ?? "").trim(),
       obs,
     };
@@ -154,6 +158,13 @@ function bandLabel(i: number, n: number) {
   if (n === 3) return ["Região sudoeste", "Região central", "Região nordeste"][i] ?? `Faixa ${i + 1}`;
   if (n === 4) return ["Sudoeste", "Centro-sudoeste", "Centro-nordeste", "Nordeste"][i] ?? `Faixa ${i + 1}`;
   return `Faixa ${i + 1} de ${n} (SO → NE)`;
+}
+
+function allCityNeighborhoods(neighborhoods: any[], city: string): string[] {
+  return neighborhoods
+    .filter((n) => n.city === city)
+    .map((n) => String(n.name))
+    .sort((a, b) => a.localeCompare(b, "pt-BR"));
 }
 
 function computeTerritories(scale: any[], neighborhoods: any[]) {

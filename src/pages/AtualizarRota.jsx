@@ -515,7 +515,7 @@ export function AtualizarRota() {
   };
 
   const copyTechData = (tech, id) => {
-    const text = `Técnico: ${tech.name || '-'}\nRegião: $<RegionBairros region={tech.region} />\nCidade: ${tech.city || '-'}${tech.obs ? `\nObs: ${tech.obs}` : ''}`;
+    const text = `Técnico: ${tech.name || '-'}\nRegião: ${tech.region || '-'}\nCidade: ${tech.city || '-'}${tech.obs ? `\nObs: ${tech.obs}` : ''}`;
     navigator.clipboard.writeText(text);
     setCopiedTechId(id);
     setTimeout(() => setCopiedTechId(null), 2000);
@@ -1021,7 +1021,7 @@ export function AtualizarRota() {
                                 <td className="px-4 py-3">
                                   <span className="inline-flex items-center gap-1.5 bg-slate-100 text-slate-800 px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200">
                                     <MapPin className="w-3 h-3 text-red-500 shrink-0" />
-                                    <RegionBairros region={tech.region} />
+                                    <RegionBairros region={tech.region} query={searchQuery} />
                                   </span>
                                 </td>
                                 <td className="px-4 py-3">
@@ -1098,7 +1098,7 @@ export function AtualizarRota() {
                                 <td className="px-4 py-3">
                                   <span className="inline-flex items-center gap-1.5 bg-slate-100 text-slate-800 px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200">
                                     <MapPin className="w-3 h-3 text-red-500 shrink-0" />
-                                    <RegionBairros region={tech.region} />
+                                    <RegionBairros region={tech.region} query={searchQuery} />
                                   </span>
                                 </td>
                                 <td className="px-4 py-3">

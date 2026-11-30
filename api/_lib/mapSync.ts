@@ -3,6 +3,9 @@
 
 export type Technician = { name: string; region: string; city: string; obs: string };
 
+// Ordem das cidades na tela Escala do site do mapa
+const CITY_ORDER = ["Peruíbe", "Itanhaém", "Mongaguá", "Praia Grande"];
+
 const MAP_BASE = (process.env.MAP_API_BASE || "https://etecc-map-ruyh3h2c.manus.space").replace(/\/$/, "");
 
 export class MapSyncError extends Error {
@@ -60,7 +63,14 @@ export async function fetchScaleFromMap(workDate?: string) {
     throw new MapSyncError("empty", `Nenhuma escala salva no mapa para ${date}.`, 404);
   }
 
-  const sorted = [...scale].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+  // Mesma ordem da tela Escala do mapa: cidades na ordem do site e, dentro de cada uma, a ordem da escala.
+  const cityRank = (c: string) => {
+    const i = CITY_ORDER.indexOf(c);
+    return i === -1 ? CITY_ORDER.length : i;
+  };
+  const sorted = [...scale].sort(
+    (a, b) => cityRank(a.city) - cityRank(b.city) || (a.sortOrder ?? 0) - (b.sortOrder ?? 0)
+  );
   const territories = computeTerritories(sorted, neighborhoods);
 
   const moto: Technician[] = [];
@@ -160,11 +170,21 @@ function bandLabel(i: number, n: number) {
   return `Faixa ${i + 1} de ${n} (SO → NE)`;
 }
 
+// Todos os bairros da cidade (inclusive fora da distribuição), do sudoeste ao nordeste,
+// usando o mesmo centro e eixo (calculados só com os bairros da distribuição) que o site.
 function allCityNeighborhoods(neighborhoods: any[], city: string): string[] {
-  return neighborhoods
-    .filter((n) => n.city === city)
-    .map((n) => String(n.name))
-    .sort((a, b) => a.localeCompare(b, "pt-BR"));
+  const all: Nb[] = neighborhoods.filter((n) => n.city === city && typeof n.latitude === "number" && typeof n.longitude === "number");
+  const part = all.filter((n) => n.participatesInDistribution);
+  if (part.length === 0) return all.map((n) => n.name).sort((a, b) => a.localeCompare(b, "pt-BR"));
+  const center = {
+    latitude: part.reduce((a, p) => a + p.latitude, 0) / part.length,
+    longitude: part.reduce((a, p) => a + p.longitude, 0) / part.length,
+  };
+  const axis = principalAxis(part);
+  return all
+    .map((n) => ({ name: n.name, v: project(n, center, axis) }))
+    .sort((a, b) => a.v - b.v)
+    .map((x) => x.name);
 }
 
 function computeTerritories(scale: any[], neighborhoods: any[]) {
@@ -191,14 +211,14 @@ function computeTerritories(scale: any[], neighborhoods: any[]) {
       const max = Math.max(...proj);
       const step = max > min ? (max - min) / techs.length : 1;
       const cuts = Array.from({ length: techs.length - 1 }, (_, i) => min + step * (i + 1));
-      const buckets: string[][] = techs.map(() => []);
+      const buckets: { name: string; v: number }[][] = techs.map(() => []);
       part.forEach((p, i) => {
         let idx = 0;
         for (const c of cuts) if (proj[i] >= c) idx++;
-        buckets[Math.min(idx, techs.length - 1)].push(p.name);
+        buckets[Math.min(idx, techs.length - 1)].push({ name: p.name, v: proj[i] });
       });
       techs.forEach((t, i) =>
-        result.set(t.id, { label: bandLabel(i, techs.length), neighborhoods: buckets[i].sort((a, b) => a.localeCompare(b, "pt-BR")) })
+        result.set(t.id, { label: bandLabel(i, techs.length), neighborhoods: buckets[i].sort((a, b) => a.v - b.v).map((x) => x.name) })
       );
     }
   }

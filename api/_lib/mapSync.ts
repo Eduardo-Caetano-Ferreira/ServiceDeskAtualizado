@@ -113,32 +113,10 @@ export async function fetchScaleFromMap(workDate?: string) {
 }
 
 
-// Dados para o mapa do Service Desk: todos os bairros com coordenadas e os técnicos escalados em cada um.
-export async function fetchMapData(workDate?: string) {
-  const { date, scale, neighborhoods, activity } = await loadRaw(workDate);
-  const sorted = sortScale(scale);
-  const territories = computeTerritories(sorted, neighborhoods);
-
-  type Assigned = { name: string; citywide: boolean; night: boolean };
-  const byKey = new Map<string, { moto: Assigned[]; carro: Assigned[] }>();
-  for (const s of sorted) {
-    const name = String(s.technicianName ?? "").trim();
-    const terr = bairrosDoTecnico(s, neighborhoods, territories);
-    if (!name || !terr) continue;
-    const vehicle: "moto" | "carro" = s.vehicle === "moto" ? "moto" : "carro";
-    for (const b of terr.neighborhoods) {
-      const key = `${s.city}|${b}`;
-      const cell = byKey.get(key) ?? { moto: [], carro: [] };
-      cell[vehicle].push({ name, citywide: s.distributionMode === "citywide", night: s.serviceHours === "night" });
-      byKey.set(key, cell);
-    }
-  }
-
+// Bairros com coordenadas para o mapa do Service Desk. Os técnicos vêm da rota diária publicada no app.
+export async function fetchMapData() {
+  const { neighborhoods } = await loadRaw();
   return {
-    workDate: date,
-    cityOrder: CITY_ORDER,
-    hasScale: scale.length > 0,
-    change: latestRelevantChange(activity, date),
     neighborhoods: neighborhoods
       .filter((n) => typeof n.latitude === "number" && typeof n.longitude === "number")
       .map((n) => ({
@@ -147,10 +125,7 @@ export async function fetchMapData(workDate?: string) {
         city: n.city,
         latitude: n.latitude,
         longitude: n.longitude,
-        certainty: n.certainty,
         participates: !!n.participatesInDistribution,
-        moto: byKey.get(`${n.city}|${n.name}`)?.moto ?? [],
-        carro: byKey.get(`${n.city}|${n.name}`)?.carro ?? [],
       })),
   };
 }

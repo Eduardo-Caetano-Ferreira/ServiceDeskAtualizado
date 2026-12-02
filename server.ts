@@ -53,8 +53,8 @@ async function startServer() {
   // Bairros com coordenadas e técnicos do dia, para o mapa do Service Desk
   app.get("/api/map-data", async (req, res) => {
     try {
-      const date = typeof req.query.date === "string" ? req.query.date : undefined;
-      res.json(await fetchMapData(date));
+      res.setHeader("Cache-Control", "public, max-age=300");
+      res.json(await fetchMapData());
     } catch (err) {
       const { status, body } = mapErrorPayload(err);
       console.error("[map-data] falhou:", JSON.stringify(body));

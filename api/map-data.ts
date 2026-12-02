@@ -6,8 +6,9 @@ export default async function handler(req: any, res: any) {
     return res.status(405).json({ error: "method", details: "Método não permitido." });
   }
   try {
-    const date = typeof req.query?.date === "string" ? req.query.date : undefined;
-    return res.status(200).json(await fetchMapData(date));
+    // Bairros mudam pouco: cache de 10 min no CDN deixa a abertura do mapa instantânea
+    res.setHeader("Cache-Control", "public, s-maxage=600, stale-while-revalidate=3600");
+    return res.status(200).json(await fetchMapData());
   } catch (err) {
     const { status, body } = mapErrorPayload(err);
     console.error("[map-data] falhou:", JSON.stringify(body));

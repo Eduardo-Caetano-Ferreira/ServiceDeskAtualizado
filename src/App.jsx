@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { ThemeProvider } from './context/ThemeContext';
 import { NavBar } from './components/NavBar';
 import { PageHeader } from './components/PageHeader';
@@ -11,6 +11,8 @@ import { Feedback } from './pages/Feedback';
 import { ReparoTV } from './pages/ReparoTV';
 import { ConsultaCeps } from './pages/ConsultaCeps';
 import { AtualizarRota } from './pages/AtualizarRota';
+// O mapa carrega a biblioteca Leaflet: só baixa quando a tela é aberta
+const MapaBairros = lazy(() => import('./pages/MapaBairros').then((m) => ({ default: m.MapaBairros })));
 import { Changelog } from './pages/Changelog';
 import { EncerramentoAtendimento } from './pages/EncerramentoAtendimento';
 import { ScriptsChat } from './pages/ScriptsChat';
@@ -21,7 +23,7 @@ import { usePwaUpdate } from './lib/pwa';
 import { useMapAutoSync } from './lib/useMapAutoSync';
 
 // Telas cujo primeiro campo é busca/filtro: não recebem foco automático
-const NO_AUTOFOCUS_PAGES = ['home', 'consulta_ceps', 'scripts_chat', 'atualizar_rota', 'changelog'];
+const NO_AUTOFOCUS_PAGES = ['home', 'consulta_ceps', 'scripts_chat', 'atualizar_rota', 'changelog', 'mapa'];
 
 const PAGES_COMPONENTS = {
   os_geral: OsGeral,
@@ -34,6 +36,7 @@ const PAGES_COMPONENTS = {
   encerramento: EncerramentoAtendimento,
   scripts_chat: ScriptsChat,
   atualizar_rota: AtualizarRota,
+  mapa: MapaBairros,
   changelog: Changelog,
 };
 
@@ -205,7 +208,9 @@ function AppContent() {
           {isHome ? (
             <Home onNavigate={navigate} operatorName={operatorName} />
           ) : PageComponent ? (
-            <PageComponent operatorName={operatorName} />
+            <Suspense fallback={<div className="text-[color:var(--text-2)] text-sm">Carregando…</div>}>
+              <PageComponent operatorName={operatorName} />
+            </Suspense>
           ) : (
             <div className="text-[color:var(--text-2)]">Página em construção...</div>
           )}

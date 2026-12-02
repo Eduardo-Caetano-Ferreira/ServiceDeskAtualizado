@@ -9,9 +9,9 @@ import {
   errorPayload,
 } from "./api/_lib/claude.js";
 
-import { fetchScaleFromMap, mapErrorPayload } from "./api/_lib/mapSync.js";
+import { fetchScaleFromMap, fetchMapData, mapErrorPayload } from "./api/_lib/mapSync.js";
 
-const upload =multer({ storage: multer.memoryStorage() });
+const upload = multer({ storage: multer.memoryStorage() });
 
 async function startServer() {
   const app = express();
@@ -46,6 +46,18 @@ async function startServer() {
     } catch (err) {
       const { status, body } = mapErrorPayload(err);
       console.error("[sync-map] falhou:", JSON.stringify(body));
+      res.status(status).json(body);
+    }
+  });
+
+  // Bairros com coordenadas e técnicos do dia, para o mapa do Service Desk
+  app.get("/api/map-data", async (req, res) => {
+    try {
+      const date = typeof req.query.date === "string" ? req.query.date : undefined;
+      res.json(await fetchMapData(date));
+    } catch (err) {
+      const { status, body } = mapErrorPayload(err);
+      console.error("[map-data] falhou:", JSON.stringify(body));
       res.status(status).json(body);
     }
   });

@@ -23,7 +23,7 @@ export function todayInSaoPaulo(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
 }
 
-export async function fetchScaleFromMap(workDate?: string) {
+async function loadRaw(workDate?: string) {
   const date = workDate || todayInSaoPaulo();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
     throw new MapSyncError("bad-date", "Data inválida. Use o formato AAAA-MM-DD.", 400);
@@ -58,19 +58,33 @@ export async function fetchScaleFromMap(workDate?: string) {
   } catch {
     throw new MapSyncError("map-format", "O formato da API do mapa mudou. Use o upload de imagem (plano B).");
   }
+  return { date, scale, neighborhoods, activity };
+}
+
+// Mesma ordem da tela Escala do mapa: cidades na ordem do site e, dentro de cada uma, a ordem da escala.
+function sortScale(scale: any[]) {
+  const cityRank = (c: string) => {
+    const i = CITY_ORDER.indexOf(c);
+    return i === -1 ? CITY_ORDER.length : i;
+  };
+  return [...scale].sort((a, b) => cityRank(a.city) - cityRank(b.city) || (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+}
+
+// Bairros de cada técnico escalado (faixa de território ou cidade inteira)
+function bairrosDoTecnico(s: any, neighborhoods: any[], territories: Map<number, { label: string; neighborhoods: string[] }>) {
+  return s.distributionMode === "citywide"
+    ? { label: "Cidade inteira", neighborhoods: allCityNeighborhoods(neighborhoods, s.city) }
+    : territories.get(s.id);
+}
+
+export async function fetchScaleFromMap(workDate?: string) {
+  const { date, scale, neighborhoods, activity } = await loadRaw(workDate);
 
   if (scale.length === 0) {
     throw new MapSyncError("empty", `Nenhuma escala salva no mapa para ${date}.`, 404);
   }
 
-  // Mesma ordem da tela Escala do mapa: cidades na ordem do site e, dentro de cada uma, a ordem da escala.
-  const cityRank = (c: string) => {
-    const i = CITY_ORDER.indexOf(c);
-    return i === -1 ? CITY_ORDER.length : i;
-  };
-  const sorted = [...scale].sort(
-    (a, b) => cityRank(a.city) - cityRank(b.city) || (a.sortOrder ?? 0) - (b.sortOrder ?? 0)
-  );
+  const sorted = sortScale(scale);
   const territories = computeTerritories(sorted, neighborhoods);
 
   const moto: Technician[] = [];
@@ -81,10 +95,7 @@ export async function fetchScaleFromMap(workDate?: string) {
     const name = String(s.technicianName ?? "").trim();
     if (!name) continue;
     // "Toda a cidade" atende todos os bairros da cidade (inclusive os fora da distribuição por faixas)
-    const terr =
-      s.distributionMode === "citywide"
-        ? { label: "Cidade inteira", neighborhoods: allCityNeighborhoods(neighborhoods, s.city) }
-        : territories.get(s.id);
+    const terr = bairrosDoTecnico(s, neighborhoods, territories);
     const item: Technician = {
       name,
       region: (terr?.neighborhoods ?? []).join(" · "),
@@ -101,6 +112,48 @@ export async function fetchScaleFromMap(workDate?: string) {
   return { moto, car, faixas, workDate: date, source: "mapa-etecc", fingerprint, change };
 }
 
+
+// Dados para o mapa do Service Desk: todos os bairros com coordenadas e os técnicos escalados em cada um.
+export async function fetchMapData(workDate?: string) {
+  const { date, scale, neighborhoods, activity } = await loadRaw(workDate);
+  const sorted = sortScale(scale);
+  const territories = computeTerritories(sorted, neighborhoods);
+
+  type Assigned = { name: string; citywide: boolean; night: boolean };
+  const byKey = new Map<string, { moto: Assigned[]; carro: Assigned[] }>();
+  for (const s of sorted) {
+    const name = String(s.technicianName ?? "").trim();
+    const terr = bairrosDoTecnico(s, neighborhoods, territories);
+    if (!name || !terr) continue;
+    const vehicle: "moto" | "carro" = s.vehicle === "moto" ? "moto" : "carro";
+    for (const b of terr.neighborhoods) {
+      const key = `${s.city}|${b}`;
+      const cell = byKey.get(key) ?? { moto: [], carro: [] };
+      cell[vehicle].push({ name, citywide: s.distributionMode === "citywide", night: s.serviceHours === "night" });
+      byKey.set(key, cell);
+    }
+  }
+
+  return {
+    workDate: date,
+    cityOrder: CITY_ORDER,
+    hasScale: scale.length > 0,
+    change: latestRelevantChange(activity, date),
+    neighborhoods: neighborhoods
+      .filter((n) => typeof n.latitude === "number" && typeof n.longitude === "number")
+      .map((n) => ({
+        id: n.id,
+        name: n.name,
+        city: n.city,
+        latitude: n.latitude,
+        longitude: n.longitude,
+        certainty: n.certainty,
+        participates: !!n.participatesInDistribution,
+        moto: byKey.get(`${n.city}|${n.name}`)?.moto ?? [],
+        carro: byKey.get(`${n.city}|${n.name}`)?.carro ?? [],
+      })),
+  };
+}
 
 // Última alteração no mapa que pode mudar a escala de hoje: salvar a escala do dia ou mexer
 // em bairros/técnicos. Modelos de escala padrão e vendedores PAP não entram.

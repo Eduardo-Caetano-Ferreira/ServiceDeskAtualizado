@@ -1,6 +1,6 @@
 import {
   Home, FileText, MapPin, Router, Network, MonitorPlay, MessageSquare,
-  FileCheck2, MessagesSquare, Search, UploadCloud, History
+  FileCheck2, MessagesSquare, Search, UploadCloud, History, Map as MapIcon
 } from 'lucide-react';
 import pkg from '../../package.json';
 
@@ -59,6 +59,10 @@ export const PAGES = [
   {
     id: 'consulta_ceps', name: 'Consulta CEPs', icon: Search, section: 'ferramentas', shortcut: '0', tone: 'emerald', badge: 'Novo',
     description: 'Consulta rápida de CEPs.'
+  },
+  {
+    id: 'mapa', name: 'Mapa de Bairros', icon: MapIcon, section: 'ferramentas', shortcut: 'M', tone: 'blue', badge: 'Novo',
+    description: 'Mapa com todos os bairros, divisas e os técnicos de cada região.'
   },
   {
     id: 'atualizar_rota', name: 'Atualizar Rota', icon: UploadCloud, section: 'ferramentas', shortcut: 'R', tone: 'slate',

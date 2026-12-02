@@ -9,6 +9,9 @@
     },
     "api/sync-map.ts": {
       "maxDuration": 30
+    },
+    "api/map-data.ts": {
+      "maxDuration": 30
     }
   },
   "rewrites": [
@@ -19,6 +22,10 @@
     {
       "source": "/api/sync-map",
       "destination": "/api/sync-map"
+    },
+    {
+      "source": "/api/map-data",
+      "destination": "/api/map-data"
     },
     {
       "source": "/api/test-gemini",

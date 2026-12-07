@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { MapsLinkField } from '../components/MapsLinkField';
+import { isMapsLink } from '../lib/formUx';
 import { useDebouncedStorage, useFocusFirstError, normalizeClienteDesde, normalizeTime, formatObservation } from '../lib/formUx';
 import { ObservationField } from '../components/ObservationField';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -12,6 +14,7 @@ import { createDefaultContact, normalizeContacts, formatContactsForScript } from
 
 const initialState = {
   observacao: '',
+  locMaps: '',
   dataAgendamento: '',
   periodo: '',
   horarioApos: '',
@@ -183,6 +186,7 @@ export function ReparoTV() {
     ];
     
     let newErrors = [];
+    if (!isMapsLink(formData.locMaps)) newErrors.push('locMaps');
 
     requiredFields.forEach(field => {
       if (!formData[field] || formData[field].toString().trim() === '') {
@@ -263,6 +267,7 @@ PERÍODO: ${periodoFmt}
 === INFORMAÇÕES DO CLIENTE ===
 Contato: ${contatosFmt} (Conseguiu contato: ${formData.conseguiuContato || 'Não informado'})
 Cliente desde: ${formData.clienteDesde}
+Link do Maps: ${formData.locMaps}
 
 === DETALHES DO REPARO ===
 Descrição do Problema: ${formData.descricao}
@@ -436,6 +441,12 @@ ${scriptExcecao}`.trim();
                   onChange={handleChange} 
                   placeholder="Ex: 01/2020" 
                   className={getInputClass('clienteDesde')} 
+                />
+                <MapsLinkField
+                  value={formData.locMaps}
+                  onChange={handleChange}
+                  labelClass={labelClass}
+                  inputClass={getInputClass('locMaps')}
                 />
               </div>
             </div>

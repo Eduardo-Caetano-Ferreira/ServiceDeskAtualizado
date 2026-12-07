@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { MapsLinkField } from '../components/MapsLinkField';
+import { isMapsLink } from '../lib/formUx';
 import { useDebouncedStorage, useFocusFirstError, normalizeClienteDesde, normalizeTime, formatObservation } from '../lib/formUx';
 import { ObservationField } from '../components/ObservationField';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -197,6 +199,7 @@ export function MudEndereco() {
     ];
     
     let newErrors = [];
+    if (!isMapsLink(formData.locMaps)) newErrors.push('locMaps');
 
     requiredFields.forEach(field => {
       if (!formData[field]) newErrors.push(field);
@@ -271,7 +274,7 @@ Tel: ${contatosFmt} (Conseguiu contato: ${formData.conseguiuContato})
 Atual: ${formData.enderecoAtual}
 Novo: ${formData.novoEndereco}
 Ref: ${formData.refNovoEndereco}
-Maps: ${formData.locMaps || 'Não informado'}
+Maps: ${formData.locMaps}
 
 === DOCUMENTAÇÃO & DETALHES ===
 Comprovante: ${formData.comprovante}
@@ -317,6 +320,7 @@ Contato: ${contatosFmt} (Conseguiu contato: ${formData.conseguiuContato})
 Roteador: ${formData.tipoEquipamento}
 ONU: ${formData.tipoEquipamento}
 Cliente desde: ${formData.clienteDesde}
+Link do Maps: ${formData.locMaps}
 
 === AUTORIZAÇÃO / ATENDENTE ===
 ${txtExcecao}
@@ -656,15 +660,13 @@ Atendente: ${operadorFinal}`.trim();
                     className={getInputClass('refNovoEndereco', 'border-red-200 focus:border-red-500 focus:ring-red-500')} 
                   />
                 </div>
-                <div>
-                  <label className="block text-sm font-semibold text-red-800 mb-1.5">Localização Maps (Link)</label>
-                  <input 
-                    type="text" 
-                    name="locMaps" 
-                    value={formData.locMaps} 
-                    onChange={handleChange} 
-                    placeholder="https://maps.google.com/?q=..."
-                    className={getInputClass('locMaps', 'border-red-200 focus:border-red-500 focus:ring-red-500')} 
+                <div className="md:col-span-2 -mt-4">
+                  <MapsLinkField
+                    label="Link do Maps (novo endereço) *"
+                    value={formData.locMaps}
+                    onChange={handleChange}
+                    labelClass="block text-sm font-semibold text-red-800 mb-1.5"
+                    inputClass={getInputClass('locMaps', 'border-red-200 focus:border-red-500 focus:ring-red-500')}
                   />
                 </div>
               </div>

@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { MapsLinkField } from '../components/MapsLinkField';
+import { isMapsLink } from '../lib/formUx';
 import { useDebouncedStorage, useFocusFirstError, normalizeClienteDesde, normalizeTime, formatObservation } from '../lib/formUx';
 import { ObservationField } from '../components/ObservationField';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -13,6 +15,7 @@ import { createDefaultContact, normalizeContacts, formatContactsForScript } from
 
 const initialState = {
   observacao: '',
+  locMaps: '',
   dataAgendamento: '',
   periodo: '',
   horarioApos: '',
@@ -223,6 +226,7 @@ export function MudComodo() {
     ];
     
     let newErrors = [];
+    if (!isMapsLink(formData.locMaps)) newErrors.push('locMaps');
 
     requiredFields.forEach(field => {
       if (!formData[field]) newErrors.push(field);
@@ -295,6 +299,7 @@ Roteador: ${formData.roteador}
 ONU: ${formData.onu}
 Contato: ${contatosFmt} (Conseguiu contato: ${formData.conseguiuContato})
 Cliente desde: ${formData.clienteDesde}
+Link do Maps: ${formData.locMaps}
 
 === DETALHES O.S ===
 Solicitação: ${formData.solicitacao}
@@ -519,6 +524,12 @@ Atendente: ${operadorFinal}`.trim();
                 placeholder="Ex: 05/2020" 
                 className={getInputClass('clienteDesde')} 
               />
+                <MapsLinkField
+                  value={formData.locMaps}
+                  onChange={handleChange}
+                  labelClass={labelClass}
+                  inputClass={getInputClass('locMaps')}
+                />
             </div>
           </div>
         </div>

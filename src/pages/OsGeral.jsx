@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { MapsLinkField } from '../components/MapsLinkField';
+import { isMapsLink } from '../lib/formUx';
 import {
   useDebouncedStorage, useFocusFirstError, formatDateOffset,
   normalizeClienteDesde, normalizeTime, formatObservation } from '../lib/formUx';
@@ -16,6 +18,7 @@ import { createDefaultContact, normalizeContacts, formatContactsForScript, forma
 
 const initialState = {
   observacao: '',
+  locMaps: '',
   dataAgendamento: '',
   periodo: '',
   horarioApos: '',
@@ -205,6 +208,7 @@ export function OsGeral() {
     ];
     
     let newErrors = [];
+    if (!isMapsLink(formData.locMaps)) newErrors.push('locMaps');
 
     requiredFields.forEach(field => {
       if (!formData[field]) newErrors.push(field);
@@ -270,6 +274,7 @@ Roteador: ${formData.roteador}
 ONU: ${formData.onu}
 Contato: ${contatosFmt} (Conseguiu contato: ${formData.conseguiuContato})
 Cliente desde: ${formData.clienteDesde}
+Link do Maps: ${formData.locMaps}
 
 === DETALHES DA SOLICITAÇÃO ===
 ${formData.solicitacao}
@@ -477,6 +482,12 @@ ${scriptExcecao}`.trim();
                 placeholder="Ex: 01/2020 ou 012020"
                 className={getInputClass('clienteDesde')} 
               />
+                <MapsLinkField
+                  value={formData.locMaps}
+                  onChange={handleChange}
+                  labelClass={labelClass}
+                  inputClass={getInputClass('locMaps')}
+                />
             </div>
           </div>
         </div>

@@ -82,6 +82,7 @@ const FIELD_LABELS = {
   equipamentoTV: 'Equipamento da TV',
   eteccResolve: 'Etecc resolve',
   indicacaoOutroTexto: 'Indicação (outro)',
+  locMaps: 'Link do Maps',
   motivoIsencao: 'Motivo da isenção',
   motivoOutroTexto: 'Motivo (outro)',
   nomeCliente: 'Nome do cliente',
@@ -191,3 +192,17 @@ export const formatObservation = (text) => {
   if (!t) return '';
   return `!!! OBSERVAÇÃO !!!\n${t}\n!!!!!!!!!!!!!!!!!!\n\n`;
 };
+
+// ---------- Link do Google Maps do endereço do cliente ----------
+
+const MAPS_LINK = /^https?:\/\/((www\.|maps\.)?google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|maps\.app\.goo\.gl|goo\.gl\/maps)/i;
+
+/** Tira espaços e acrescenta https:// quando o operador cola o link sem protocolo. */
+export const normalizeMapsLink = (raw) => {
+  const t = String(raw || '').trim();
+  if (!t) return '';
+  return /^https?:\/\//i.test(t) ? t : `https://${t}`;
+};
+
+/** true para links do Google Maps (curto ou completo). */
+export const isMapsLink = (raw) => MAPS_LINK.test(normalizeMapsLink(raw));

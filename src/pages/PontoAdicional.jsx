@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { MapsLinkField } from '../components/MapsLinkField';
+import { isMapsLink } from '../lib/formUx';
 import { useDebouncedStorage, useFocusFirstError, normalizeClienteDesde, normalizeTime, formatObservation } from '../lib/formUx';
 import { ObservationField } from '../components/ObservationField';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -13,6 +15,7 @@ import { createDefaultContact, normalizeContacts, formatContactsForScript } from
 
 const initialState = {
   observacao: '',
+  locMaps: '',
   dataAgendamento: '',
   periodo: '',
   horarioApos: '',
@@ -253,6 +256,7 @@ export function PontoAdicional() {
     ];
     
     let newErrors = [];
+    if (!isMapsLink(formData.locMaps)) newErrors.push('locMaps');
 
     requiredFields.forEach(field => {
       if (!formData[field] || formData[field].toString().trim() === '') {
@@ -358,6 +362,7 @@ Plano Atual: ${formData.planoAtual}
 Roteador: ${formData.roteadorPrincipal}
 ONU: ${formData.onuPrincipal}
 Cliente desde: ${formData.clienteDesde || 'Não informado'}
+Link do Maps: ${formData.locMaps}
 
 === INFORMAÇÕES DA O.S ===
 Upgrade? ${formData.upgrade}
@@ -652,6 +657,12 @@ Atendente: ${operadorFinal}
                   onChange={handleChange} 
                   placeholder="Ex: 05/2021" 
                   className={getInputClass('clienteDesde')} 
+                />
+                <MapsLinkField
+                  value={formData.locMaps}
+                  onChange={handleChange}
+                  labelClass={labelClass}
+                  inputClass={getInputClass('locMaps')}
                 />
               </div>
             </div>

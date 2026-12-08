@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { MapsLinkField } from '../components/MapsLinkField';
-import { isMapsLink } from '../lib/formUx';
+import { mapsLinkOk, mapsLinkForScript } from '../lib/formUx';
 import { useDebouncedStorage, useFocusFirstError, normalizeClienteDesde, normalizeTime, formatObservation } from '../lib/formUx';
 import { ObservationField } from '../components/ObservationField';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -15,6 +15,7 @@ import { createDefaultContact, normalizeContacts, formatContactsForScript } from
 const initialState = {
   observacao: '',
   locMaps: '',
+  locMapsNaoEncontrado: false,
   dataAgendamento: '',
   periodo: '',
   horarioApos: '',
@@ -186,7 +187,7 @@ export function ReparoTV() {
     ];
     
     let newErrors = [];
-    if (!isMapsLink(formData.locMaps)) newErrors.push('locMaps');
+    if (!mapsLinkOk(formData)) newErrors.push('locMaps');
 
     requiredFields.forEach(field => {
       if (!formData[field] || formData[field].toString().trim() === '') {
@@ -267,7 +268,7 @@ PERÍODO: ${periodoFmt}
 === INFORMAÇÕES DO CLIENTE ===
 Contato: ${contatosFmt} (Conseguiu contato: ${formData.conseguiuContato || 'Não informado'})
 Cliente desde: ${formData.clienteDesde}
-Link do Maps: ${formData.locMaps}
+Link do Maps: ${mapsLinkForScript(formData)}
 
 === DETALHES DO REPARO ===
 Descrição do Problema: ${formData.descricao}
@@ -444,6 +445,11 @@ ${scriptExcecao}`.trim();
                 />
                 <MapsLinkField
                   value={formData.locMaps}
+                  notFound={formData.locMapsNaoEncontrado}
+                  onNotFoundChange={(checked) => {
+                    setFormData(prev => ({ ...prev, locMapsNaoEncontrado: checked, locMaps: checked ? '' : prev.locMaps }));
+                    setErrorFields(prev => prev.filter(f => f !== 'locMaps'));
+                  }}
                   onChange={handleChange}
                   labelClass={labelClass}
                   inputClass={getInputClass('locMaps')}

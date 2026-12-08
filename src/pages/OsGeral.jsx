@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { MapsLinkField } from '../components/MapsLinkField';
-import { isMapsLink } from '../lib/formUx';
+import { mapsLinkOk, mapsLinkForScript } from '../lib/formUx';
 import {
   useDebouncedStorage, useFocusFirstError, formatDateOffset,
   normalizeClienteDesde, normalizeTime, formatObservation } from '../lib/formUx';
@@ -19,6 +19,7 @@ import { createDefaultContact, normalizeContacts, formatContactsForScript, forma
 const initialState = {
   observacao: '',
   locMaps: '',
+  locMapsNaoEncontrado: false,
   dataAgendamento: '',
   periodo: '',
   horarioApos: '',
@@ -208,7 +209,7 @@ export function OsGeral() {
     ];
     
     let newErrors = [];
-    if (!isMapsLink(formData.locMaps)) newErrors.push('locMaps');
+    if (!mapsLinkOk(formData)) newErrors.push('locMaps');
 
     requiredFields.forEach(field => {
       if (!formData[field]) newErrors.push(field);
@@ -274,7 +275,7 @@ Roteador: ${formData.roteador}
 ONU: ${formData.onu}
 Contato: ${contatosFmt} (Conseguiu contato: ${formData.conseguiuContato})
 Cliente desde: ${formData.clienteDesde}
-Link do Maps: ${formData.locMaps}
+Link do Maps: ${mapsLinkForScript(formData)}
 
 === DETALHES DA SOLICITAÇÃO ===
 ${formData.solicitacao}
@@ -484,6 +485,11 @@ ${scriptExcecao}`.trim();
               />
                 <MapsLinkField
                   value={formData.locMaps}
+                  notFound={formData.locMapsNaoEncontrado}
+                  onNotFoundChange={(checked) => {
+                    setFormData(prev => ({ ...prev, locMapsNaoEncontrado: checked, locMaps: checked ? '' : prev.locMaps }));
+                    setErrorFields(prev => prev.filter(f => f !== 'locMaps'));
+                  }}
                   onChange={handleChange}
                   labelClass={labelClass}
                   inputClass={getInputClass('locMaps')}

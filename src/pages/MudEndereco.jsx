@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { MapsLinkField } from '../components/MapsLinkField';
-import { isMapsLink } from '../lib/formUx';
+import { mapsLinkOk, mapsLinkForScript } from '../lib/formUx';
 import { useDebouncedStorage, useFocusFirstError, normalizeClienteDesde, normalizeTime, formatObservation } from '../lib/formUx';
 import { ObservationField } from '../components/ObservationField';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -29,6 +29,7 @@ const initialState = {
   novoEndereco: '',
   refNovoEndereco: '',
   locMaps: '',
+  locMapsNaoEncontrado: false,
   comprovante: '',
   pontoAdicional: '', // Desmarcado por padrão (obrigatório)
   tipoEquipamento: '', // Comodato | Compra | Smart-Pré (obrigatório se houver ponto adicional)
@@ -199,7 +200,7 @@ export function MudEndereco() {
     ];
     
     let newErrors = [];
-    if (!isMapsLink(formData.locMaps)) newErrors.push('locMaps');
+    if (!mapsLinkOk(formData)) newErrors.push('locMaps');
 
     requiredFields.forEach(field => {
       if (!formData[field]) newErrors.push(field);
@@ -274,7 +275,7 @@ Tel: ${contatosFmt} (Conseguiu contato: ${formData.conseguiuContato})
 Atual: ${formData.enderecoAtual}
 Novo: ${formData.novoEndereco}
 Ref: ${formData.refNovoEndereco}
-Maps: ${formData.locMaps}
+Maps: ${mapsLinkForScript(formData)}
 
 === DOCUMENTAÇÃO & DETALHES ===
 Comprovante: ${formData.comprovante}
@@ -320,7 +321,7 @@ Contato: ${contatosFmt} (Conseguiu contato: ${formData.conseguiuContato})
 Roteador: ${formData.tipoEquipamento}
 ONU: ${formData.tipoEquipamento}
 Cliente desde: ${formData.clienteDesde}
-Link do Maps: ${formData.locMaps}
+Link do Maps: ${mapsLinkForScript(formData)}
 
 === AUTORIZAÇÃO / ATENDENTE ===
 ${txtExcecao}
@@ -664,6 +665,11 @@ Atendente: ${operadorFinal}`.trim();
                   <MapsLinkField
                     label="Link do Maps (novo endereço) *"
                     value={formData.locMaps}
+                    notFound={formData.locMapsNaoEncontrado}
+                    onNotFoundChange={(checked) => {
+                      setFormData(prev => ({ ...prev, locMapsNaoEncontrado: checked, locMaps: checked ? '' : prev.locMaps }));
+                      setErrorFields(prev => prev.filter(f => f !== 'locMaps'));
+                    }}
                     onChange={handleChange}
                     labelClass="block text-sm font-semibold text-red-800 mb-1.5"
                     inputClass={getInputClass('locMaps', 'border-red-200 focus:border-red-500 focus:ring-red-500')}

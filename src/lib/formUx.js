@@ -193,16 +193,25 @@ export const formatObservation = (text) => {
   return `!!! OBSERVAÇÃO !!!\n${t}\n!!!!!!!!!!!!!!!!!!\n\n`;
 };
 
-// ---------- Link do Google Maps do endereço do cliente ----------
+// ---------- Link do Maps do endereço do cliente ----------
 
-const MAPS_LINK = /^https?:\/\/((www\.|maps\.)?google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|maps\.app\.goo\.gl|goo\.gl\/maps)/i;
+/** true quando o texto parece um endereço de site (com ou sem https://), sem espaços. */
+export const isUrlLike = (raw) => {
+  const t = String(raw || '').trim();
+  return /^https?:\/\/\S+$/i.test(t) || /^(www\.)?[\w-]+(\.[\w-]+)+\/\S*$/i.test(t);
+};
 
-/** Tira espaços e acrescenta https:// quando o operador cola o link sem protocolo. */
+/** Tira espaços e acrescenta https:// quando o operador cola um link sem protocolo. Outros textos ficam como estão. */
 export const normalizeMapsLink = (raw) => {
   const t = String(raw || '').trim();
   if (!t) return '';
-  return /^https?:\/\//i.test(t) ? t : `https://${t}`;
+  return !/^https?:\/\//i.test(t) && isUrlLike(t) ? `https://${t}` : t;
 };
 
-/** true para links do Google Maps (curto ou completo). */
-export const isMapsLink = (raw) => MAPS_LINK.test(normalizeMapsLink(raw));
+/** O campo está resolvido: tem qualquer link/referência ou foi marcado "Não encontrei". */
+export const mapsLinkOk = (form) =>
+  !!form.locMapsNaoEncontrado || String(form.locMaps || '').trim().length > 0;
+
+/** Texto que vai no script copiado. */
+export const mapsLinkForScript = (form) =>
+  form.locMapsNaoEncontrado ? 'Não encontrado' : String(form.locMaps || '').trim();

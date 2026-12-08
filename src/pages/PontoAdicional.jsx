@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { MapsLinkField } from '../components/MapsLinkField';
-import { isMapsLink } from '../lib/formUx';
+import { mapsLinkOk, mapsLinkForScript } from '../lib/formUx';
 import { useDebouncedStorage, useFocusFirstError, normalizeClienteDesde, normalizeTime, formatObservation } from '../lib/formUx';
 import { ObservationField } from '../components/ObservationField';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -16,6 +16,7 @@ import { createDefaultContact, normalizeContacts, formatContactsForScript } from
 const initialState = {
   observacao: '',
   locMaps: '',
+  locMapsNaoEncontrado: false,
   dataAgendamento: '',
   periodo: '',
   horarioApos: '',
@@ -256,7 +257,7 @@ export function PontoAdicional() {
     ];
     
     let newErrors = [];
-    if (!isMapsLink(formData.locMaps)) newErrors.push('locMaps');
+    if (!mapsLinkOk(formData)) newErrors.push('locMaps');
 
     requiredFields.forEach(field => {
       if (!formData[field] || formData[field].toString().trim() === '') {
@@ -362,7 +363,7 @@ Plano Atual: ${formData.planoAtual}
 Roteador: ${formData.roteadorPrincipal}
 ONU: ${formData.onuPrincipal}
 Cliente desde: ${formData.clienteDesde || 'Não informado'}
-Link do Maps: ${formData.locMaps}
+Link do Maps: ${mapsLinkForScript(formData)}
 
 === INFORMAÇÕES DA O.S ===
 Upgrade? ${formData.upgrade}
@@ -660,6 +661,11 @@ Atendente: ${operadorFinal}
                 />
                 <MapsLinkField
                   value={formData.locMaps}
+                  notFound={formData.locMapsNaoEncontrado}
+                  onNotFoundChange={(checked) => {
+                    setFormData(prev => ({ ...prev, locMapsNaoEncontrado: checked, locMaps: checked ? '' : prev.locMaps }));
+                    setErrorFields(prev => prev.filter(f => f !== 'locMaps'));
+                  }}
                   onChange={handleChange}
                   labelClass={labelClass}
                   inputClass={getInputClass('locMaps')}

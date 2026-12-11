@@ -1,3 +1,4 @@
+import { useOsTabs } from '../lib/useOsTabs';
 import { useState, useEffect } from 'react';
 import { MapsLinkField } from '../components/MapsLinkField';
 import { mapsLinkOk, mapsLinkForScript } from '../lib/formUx';
@@ -86,6 +87,7 @@ export function OsGeral() {
 
   // Salvamento contínuo do formulário no localStorage
   useDebouncedStorage('serviceDeskScriptData', formData);
+  const { tabsBar, resetAba } = useOsTabs({ pageId: 'osgeral', formData, setFormData, initialState });
 
   // Normaliza campos livres ao sair do campo
   const handleNormalizeBlur = (name, normalizer) => {
@@ -299,6 +301,7 @@ ${scriptExcecao}`.trim();
   };
 
   const confirmClear = () => {
+    resetAba();
     const operadorGlobal = localStorage.getItem('serviceDesk_operador') || '';
     
     const clearedState = {
@@ -346,6 +349,7 @@ ${scriptExcecao}`.trim();
       animate={{ opacity: 1, y: 0 }}
       className="w-full space-y-6 relative pb-10"
     >
+      {tabsBar}
       {/* TÉCNICOS DA REGIÃO (ROTA DIÁRIA COM PESQUISA POR CIDADE/BAIRRO) */}
       <TechniciansRegion />
 

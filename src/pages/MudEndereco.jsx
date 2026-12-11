@@ -1,3 +1,4 @@
+import { useOsTabs } from '../lib/useOsTabs';
 import { useState, useEffect } from 'react';
 import { MapsLinkField } from '../components/MapsLinkField';
 import { mapsLinkOk, mapsLinkForScript } from '../lib/formUx';
@@ -116,6 +117,7 @@ export function MudEndereco() {
 
   // Salvar alterações contínuas
   useDebouncedStorage('osMudancaEndData', formData);
+  const { tabsBar, resetAba } = useOsTabs({ pageId: 'mudend', formData, setFormData, initialState });
 
   // Máscara automática de telefones fixos e celulares (Brasil)
   const formatPhone = (value) => {
@@ -339,6 +341,7 @@ Atendente: ${operadorFinal}`.trim();
   };
 
   const confirmClear = () => {
+    resetAba();
     const op = localStorage.getItem('serviceDesk_operador') || '';
     setFormData({
       ...initialState,
@@ -371,6 +374,7 @@ Atendente: ${operadorFinal}`.trim();
       animate={{ opacity: 1, y: 0 }}
       className="w-full max-w-[1400px] mx-auto space-y-6 relative"
     >
+      {tabsBar}
       {/* TÉCNICOS DA REGIÃO (ROTA DIÁRIA) */}
       <TechniciansRegion />
 

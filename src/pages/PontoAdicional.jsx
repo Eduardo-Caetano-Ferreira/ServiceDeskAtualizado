@@ -1,3 +1,4 @@
+import { useOsTabs } from '../lib/useOsTabs';
 import { useState, useEffect } from 'react';
 import { MapsLinkField } from '../components/MapsLinkField';
 import { mapsLinkOk, mapsLinkForScript } from '../lib/formUx';
@@ -101,6 +102,7 @@ export function PontoAdicional() {
 
   // Salva no LocalStorage
   useDebouncedStorage('osPontoAdicionalData', formData);
+  const { tabsBar, resetAba } = useOsTabs({ pageId: 'pontoadicional', formData, setFormData, initialState });
 
   // Máscara automática de telefones fixos e celulares (Brasil)
   const formatPhone = (value) => {
@@ -388,6 +390,7 @@ Atendente: ${operadorFinal}
   };
 
   const handleClear = () => {
+    resetAba();
     const atendenteAtual = formData.nomeAtendente || localStorage.getItem('serviceDesk_operador');
     setFormData({
       ...initialState,
@@ -421,6 +424,7 @@ Atendente: ${operadorFinal}
       exit={{ opacity: 0, y: -10 }}
       className="max-w-7xl mx-auto space-y-6 pb-20"
     >
+      {tabsBar}
       {/* TÉCNICOS DA REGIÃO (ROTA DIÁRIA) */}
       <TechniciansRegion />
 
